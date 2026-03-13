@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ahenema Kokoben Royal — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <img src="image/ycl.png" alt="Youth Choir Logo" style="width:100%;height:100%;object-fit:cover;border-radius:10px" />
+      </div>
+      <div>
+        <div class="auth-brand-name">Ahenema Kokoben Royal</div>
+        <div class="auth-brand-sub">Youth Choir</div>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <h1 class="auth-heading" id="authHeading">Welcome back</h1>
+    <p class="auth-sub" id="authSub">Sign in to your account to continue.</p>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tabSignUp" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Error banner -->
+    <div class="auth-error" id="authError"></div>
+
+    <!-- ---- SIGN IN PANEL ---- -->
+    <div class="auth-panel active" id="panelSignIn">
+      <form onsubmit="handleSignIn(event)" novalidate>
+        <div class="auth-form-row">
+          <label for="siEmail">Email</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">✉</span>
+            <input class="auth-input" type="email" id="siEmail" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <label for="siPassword">Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password" id="siPassword" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="auth-pw-toggle" onclick="togglePw('siPassword', this)" aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <a href="#" class="auth-forgot">Forgot password?</a>
+
+        <button type="submit" class="auth-btn">Sign In</button>
+      </form>
+    </div>
+
+    <!-- ---- SIGN UP PANEL ---- -->
+    <div class="auth-panel" id="panelSignUp">
+      <form onsubmit="handleSignUp(event)" novalidate>
+
+        <!-- Name with member-roster autocomplete -->
+        <div class="auth-form-row" style="position:relative">
+          <label for="suName">Full Name <span style="color:var(--red)">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">◉</span>
+            <input class="auth-input" type="text" id="suName" placeholder="Start typing your name…"
+              autocomplete="off" required oninput="onSuNameInput(this.value)" />
+            <button type="button" id="suNameClear"
+              style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px"
+              onclick="clearNameSelection()">✕</button>
+          </div>
+          <div class="auth-name-dropdown" id="suNameDropdown"></div>
+        </div>
+
+        <!-- Existing-member notice (shown when a roster name is selected) -->
+        <div id="existingMemberNotice" style="display:none;margin-bottom:16px;padding:10px 14px;
+          background:rgba(77,171,255,0.08);border:1px solid rgba(77,171,255,0.3);
+          border-radius:10px;font-size:13px;color:var(--blue-light);line-height:1.6">
+          ✓ Found in our roster — just add your email and create a password.
+        </div>
+
+        <!-- Email (always shown) -->
+        <div class="auth-form-row">
+          <label for="suEmail">Email <span style="color:var(--red)">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">✉</span>
+            <input class="auth-input" type="email" id="suEmail" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <!-- Fields only needed for new (non-roster) members -->
+        <div id="newMemberFields">
+          <div class="auth-form-row">
+            <label for="suPart">Voice Part <span style="color:var(--red)">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">🎵</span>
+              <select class="auth-input" id="suPart" style="padding-left:38px">
+                <option value="" disabled selected>Select your voice part</option>
+                <option value="Soprano">Soprano</option>
+                <option value="Alto">Alto</option>
+                <option value="Tenor">Tenor</option>
+                <option value="Bass">Bass</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+            <div>
+              <label for="suPhone" style="display:block;font-size:11px;font-weight:700;color:var(--blue-light);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:6px">Phone</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">📞</span>
+                <input class="auth-input" type="tel" id="suPhone" placeholder="024 000 0000" autocomplete="tel" />
+              </div>
+            </div>
+            <div>
+              <label for="suJoined" style="display:block;font-size:11px;font-weight:700;color:var(--blue-light);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:6px">Date Joined</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">📅</span>
+                <input class="auth-input" type="date" id="suJoined" style="padding-left:38px" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role (always shown) -->
+        <div class="auth-form-row">
+          <label>Role</label>
+          <div class="auth-role-row">
+            <button type="button" class="auth-role-btn selected" data-role="member" onclick="selectRole(this)">Member</button>
+            <button type="button" class="auth-role-btn" data-role="admin" onclick="selectRole(this)">Admin</button>
+          </div>
+          <input type="hidden" id="suRole" value="member" />
+        </div>
+
+        <div class="auth-form-row">
+          <label for="suPassword">Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password" id="suPassword" placeholder="Create a password" autocomplete="new-password" required />
+            <button type="button" class="auth-pw-toggle" onclick="togglePw('suPassword', this)" aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <label for="suConfirm">Confirm Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password" id="suConfirm" placeholder="Repeat your password" autocomplete="new-password" required />
+            <button type="button" class="auth-pw-toggle" onclick="togglePw('suConfirm', this)" aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-btn">Create Account</button>
+      </form>
+    </div>
+
+    <!-- Footer note -->
+    <p class="auth-footer-note" id="authFooterNote">
+      Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Sign up free</a>
+    </p>
+
+  </div>
+
+  <script>
+    function togglePw(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? '👁' : '🙈';
+      btn.classList.toggle('active', !showing);
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    }
+
+    function switchTab(tab) {
+      const isSignIn = tab === 'signin';
+
+      document.getElementById('tabSignIn').classList.toggle('active', isSignIn);
+      document.getElementById('tabSignUp').classList.toggle('active', !isSignIn);
+      document.getElementById('panelSignIn').classList.toggle('active', isSignIn);
+      document.getElementById('panelSignUp').classList.toggle('active', !isSignIn);
+
+      document.getElementById('authHeading').textContent = isSignIn ? 'Welcome back' : 'Create an account';
+      document.getElementById('authSub').textContent = isSignIn
+        ? 'Sign in to your account to continue.'
+        : 'Join Ahenema Kokoben Royal and start managing your choir.';
+
+      document.getElementById('authFooterNote').innerHTML = isSignIn
+        ? 'Don\'t have an account? <a href="#" onclick="switchTab(\'signup\'); return false;">Sign up free</a>'
+        : 'Already have an account? <a href="#" onclick="switchTab(\'signin\'); return false;">Sign in</a>';
+
+      hideError();
+    }
+
+    function selectRole(btn) {
+      document.querySelectorAll('.auth-role-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('suRole').value = btn.dataset.role;
+    }
+
+    // ── Name autocomplete ──────────────────────────────────────────────────────
+    let _existingMemberId = null;
+    let _nameTimeout = null;
+
+    function onSuNameInput(val) {
+      // Clear selection if user edits the name after picking
+      if (_existingMemberId) {
+        _existingMemberId = null;
+        document.getElementById('suNameClear').style.display = 'none';
+        document.getElementById('existingMemberNotice').style.display = 'none';
+        document.getElementById('newMemberFields').style.display = 'block';
+        document.getElementById('suPart').required = true;
+      }
+      clearTimeout(_nameTimeout);
+      const dd = document.getElementById('suNameDropdown');
+      if (val.length < 2) { dd.innerHTML = ''; return; }
+      _nameTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch('/members/lookup?q=' + encodeURIComponent(val));
+          if (!res.ok) return;
+          const results = await res.json();
+          if (!results.length) { dd.innerHTML = ''; return; }
+          dd.innerHTML = results.map(r =>
+            `<div class="auth-name-option"
+              onmousedown="selectExistingMember(event, ${r.id}, ${JSON.stringify(r.name)}, ${JSON.stringify(r.part || '')})">
+              <span class="auth-name-option-name">${r.name}</span>
+              <span class="auth-name-option-part">${r.part || ''}</span>
+            </div>`
+          ).join('');
+        } catch { /* ignore */ }
+      }, 280);
+    }
+
+    function selectExistingMember(e, id, name, part) {
+      e.preventDefault();
+      _existingMemberId = id;
+      document.getElementById('suName').value = name;
+      document.getElementById('suNameDropdown').innerHTML = '';
+      document.getElementById('suNameClear').style.display = 'block';
+      document.getElementById('existingMemberNotice').style.display = 'block';
+      document.getElementById('newMemberFields').style.display = 'none';
+      document.getElementById('suPart').required = false;
+    }
+
+    function clearNameSelection() {
+      _existingMemberId = null;
+      document.getElementById('suName').value = '';
+      document.getElementById('suNameClear').style.display = 'none';
+      document.getElementById('existingMemberNotice').style.display = 'none';
+      document.getElementById('newMemberFields').style.display = 'block';
+      document.getElementById('suPart').required = true;
+      document.getElementById('suName').focus();
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#suName') && !e.target.closest('#suNameDropdown')) {
+        document.getElementById('suNameDropdown').innerHTML = '';
+      }
+    });
+
+    function showError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    function hideError() {
+      const el = document.getElementById('authError');
+      el.textContent = '';
+      el.classList.remove('visible');
+    }
+
+    // ── Simple client-side user store (localStorage) ──
+    async function handleSignIn(e) {
+      e.preventDefault();
+      hideError();
+      const email    = document.getElementById('siEmail').value.trim().toLowerCase();
+      const password = document.getElementById('siPassword').value;
+
+      if (!email || !password) {
+        showError('Please enter your email and password.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || 'Incorrect email or password.');
+          return;
+        }
+        sessionStorage.setItem('Ahenema Kokoben Royal_auth', JSON.stringify({
+          email: data.user.email,
+          name:  data.user.name,
+          role:  data.user.role,
+          token: data.access_token,
+        }));
+        window.location.href = 'index.html';
+      } catch {
+        showError('Could not reach the server. Please try again.');
+      }
+    }
+
+    async function handleSignUp(e) {
+      e.preventDefault();
+      hideError();
+      const name     = document.getElementById('suName').value.trim();
+      const email    = document.getElementById('suEmail').value.trim().toLowerCase();
+      const password = document.getElementById('suPassword').value;
+      const confirm  = document.getElementById('suConfirm').value;
+      const role     = document.getElementById('suRole').value;
+
+      if (!name || !email || !password || !confirm) {
+        showError('Please fill in all required fields.');
+        return;
+      }
+      if (!_existingMemberId && !document.getElementById('suPart').value) {
+        showError('Please select your voice part.');
+        return;
+      }
+      if (password.length < 8) {
+        showError('Password must be at least 8 characters.');
+        return;
+      }
+      if (password !== confirm) {
+        showError('Passwords do not match.');
+        return;
+      }
+
+      const payload = { name, email, password, role };
+      if (_existingMemberId) {
+        payload.linked_member_id = _existingMemberId;
+      } else {
+        payload.part   = document.getElementById('suPart').value;
+        payload.phone  = document.getElementById('suPhone').value.trim();
+        payload.joined = document.getElementById('suJoined').value;
+      }
+
+      try {
+        const res = await fetch('/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || 'Could not create account.');
+          return;
+        }
+
+        const el = document.getElementById('authError');
+        el.classList.add('visible');
+
+        if (data.message === 'pending') {
+          // Admin signup — show approval-pending notice, stay on page
+          document.getElementById('authHeading').textContent = 'Request Submitted';
+          document.getElementById('authSub').textContent = '';
+          document.getElementById('panelSignUp').style.display = 'none';
+          document.getElementById('authFooterNote').style.display = 'none';
+          document.querySelectorAll('.auth-tabs').forEach(t => t.style.display = 'none');
+          el.style.background = 'rgba(200,169,110,0.12)';
+          el.style.borderColor = 'rgba(200,169,110,0.45)';
+          el.style.color = '#c8a96e';
+          el.innerHTML = `
+            <strong style="display:block;font-size:15px;margin-bottom:6px">⌛ Awaiting Admin Approval</strong>
+            Your admin account request has been submitted.<br>
+            The choir admin will review your details and grant access.<br>
+            <span style="opacity:.7;font-size:12px">You will be able to sign in once approved.</span>
+          `;
+        } else {
+          // Member signup — switch to sign-in tab
+          switchTab('signin');
+          document.getElementById('siEmail').value = email;
+          el.style.background = 'rgba(80,200,120,0.12)';
+          el.style.borderColor = 'rgba(80,200,120,0.35)';
+          el.style.color = '#50c878';
+          el.textContent = '✓ Account created! Please sign in.';
+        }
+      } catch {
+        showError('Could not reach the server. Please try again.');
+      }
+    }
+  </script>
+
+</body>
+</html>

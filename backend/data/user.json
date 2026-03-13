@@ -1,0 +1,10 @@
+{
+  "users": [
+    {
+      "name": "Admin",
+      "email": "admin@royalychoir.com",
+      "password": "ChangeMe123!",
+      "role": "admin"
+    }
+  ]
+}
