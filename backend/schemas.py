@@ -49,7 +49,7 @@ class MemberBase(BaseModel):
     age: str = ""
     profile_pic: str = ""
     choir_id: str = ""
-    hidden_fields: str = "phone,email,age"
+    hidden_fields: str = ""
 
 
 class MemberCreate(MemberBase):
@@ -83,7 +83,11 @@ class MemberLookup(BaseModel):
 
 
 class MemberSelfUpdate(BaseModel):
-    phone: Optional[str] = None
+    name:         Optional[str] = None
+    phone:        Optional[str] = None
+    age:          Optional[str] = None
+    part:         Optional[str] = None
+    joined:       Optional[str] = None
     hidden_fields: Optional[str] = None
 
     model_config = {"from_attributes": True}

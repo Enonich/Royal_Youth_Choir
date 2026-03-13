@@ -93,22 +93,22 @@
     <div class="stats-row">
       <div class="stat-card" style="--accent:#c8a96e">
         <div class="stat-icon">◉</div>
-        <div class="stat-value" id="stat-members">24</div>
+        <div class="stat-value" id="stat-members">0</div>
         <div class="stat-label">Total Members</div>
       </div>
       <div class="stat-card" style="--accent:#7eb8c9">
         <div class="stat-icon">♬</div>
-        <div class="stat-value" id="stat-songs">38</div>
+        <div class="stat-value" id="stat-songs">0</div>
         <div class="stat-label">Songs in Library</div>
       </div>
       <div class="stat-card" style="--accent:#a0c4a0">
         <div class="stat-icon">◷</div>
-        <div class="stat-value" id="stat-rehearsals">12</div>
+        <div class="stat-value" id="stat-rehearsals">0</div>
         <div class="stat-label">Rehearsals This Quarter</div>
       </div>
       <div class="stat-card" style="--accent:#c49ab5">
         <div class="stat-icon">◫</div>
-        <div class="stat-value" id="stat-quarterly">9</div>
+        <div class="stat-value" id="stat-quarterly">0</div>
         <div class="stat-label">Songs Sung This Quarter</div>
       </div>
     </div>
@@ -117,30 +117,9 @@
       <div class="dash-card">
         <div class="card-header">
           <h3>Upcoming Rehearsal</h3>
-          <span class="badge badge-green">This Sunday</span>
         </div>
-        <div class="rehearsal-preview">
-          <div class="rp-date">
-            <span class="rp-day">25</span>
-            <span class="rp-month">May</span>
-          </div>
-          <div class="rp-details">
-            <div class="rp-title">Weekly Rehearsal</div>
-            <div class="rp-time">4:00 PM – 6:00 PM</div>
-            <div class="rp-venue">Main Sanctuary</div>
-          </div>
-          <div class="rp-attendance">
-            <div class="rp-att-num">18</div>
-            <div class="rp-att-label">Expected</div>
-          </div>
-        </div>
-        <div class="song-plan-wrap">
-          <div class="sp-label">Songs Planned</div>
-          <div class="sp-tags">
-            <span class="sp-tag">Great Is Thy Faithfulness</span>
-            <span class="sp-tag">Way Maker</span>
-            <span class="sp-tag">10,000 Reasons</span>
-          </div>
+        <div id="upcoming-rehearsal-card">
+          <!-- Populated by renderDashboard() -->
         </div>
       </div>
 
@@ -157,42 +136,8 @@
         <div class="card-header">
           <h3>Recent Activity</h3>
         </div>
-        <div class="activity-list">
-          <div class="activity-item">
-            <div class="act-dot" style="background:#c8a96e"></div>
-            <div class="act-content">
-              <div class="act-text">Abena Mensah joined as Soprano</div>
-              <div class="act-time">2 hours ago</div>
-            </div>
-          </div>
-          <div class="activity-item">
-            <div class="act-dot" style="background:#a0c4a0"></div>
-            <div class="act-content">
-              <div class="act-text">"Oceans" added to Song Library</div>
-              <div class="act-time">Yesterday</div>
-            </div>
-          </div>
-          <div class="activity-item">
-            <div class="act-dot" style="background:#7eb8c9"></div>
-            <div class="act-content">
-              <div class="act-text">Attendance marked — May 18 Rehearsal (20/24)</div>
-              <div class="act-time">4 days ago</div>
-            </div>
-          </div>
-          <div class="activity-item">
-            <div class="act-dot" style="background:#c49ab5"></div>
-            <div class="act-content">
-              <div class="act-text">"Way Maker" scheduled for Q2</div>
-              <div class="act-time">1 week ago</div>
-            </div>
-          </div>
-          <div class="activity-item">
-            <div class="act-dot" style="background:#c8a96e"></div>
-            <div class="act-content">
-              <div class="act-text">Kofi Agyeman promoted to Choir President</div>
-              <div class="act-time">2 weeks ago</div>
-            </div>
-          </div>
+        <div class="activity-list" id="activity-list">
+          <!-- Populated by renderDashboard() -->
         </div>
       </div>
 
@@ -659,6 +604,13 @@
       <button class="btn-danger" id="deleteMemberBtn" style="display:none">Remove Member</button>
     </div>
   </div>
+</div>
+
+<!-- Photo Lightbox -->
+<div class="photo-lightbox" id="photoLightbox" onclick="closePhotoLightbox()">
+  <button class="photo-lightbox-close" onclick="closePhotoLightbox()">&#x2715;</button>
+  <img class="photo-lightbox-img" id="photoLightboxImg" src="" alt="" onclick="event.stopPropagation()" />
+  <div class="photo-lightbox-name" id="photoLightboxName"></div>
 </div>
 
 <!-- YouTube Player Modal -->

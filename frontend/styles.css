@@ -2378,3 +2378,51 @@ select.form-input option {
 }
 .md-photo-upload:hover { filter: brightness(1.15); }
 .md-photo-upload input { display: none; }
+
+/* ── Photo lightbox ───────────────────────────────────── */
+.photo-lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  cursor: zoom-out;
+  animation: fadeIn 0.2s ease;
+}
+.photo-lightbox.open { display: flex; }
+.photo-lightbox-img {
+  max-width: min(90vw, 480px);
+  max-height: 70vh;
+  border-radius: 16px;
+  object-fit: contain;
+  box-shadow: 0 24px 72px rgba(0,0,0,0.7);
+  cursor: default;
+}
+.photo-lightbox-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  letter-spacing: 0.02em;
+}
+.photo-lightbox-close {
+  position: absolute;
+  top: 18px; right: 22px;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition);
+}
+.photo-lightbox-close:hover { background: rgba(255,255,255,0.22); }
+.md-photo { cursor: zoom-in; }
+.mc-photo { cursor: zoom-in; }

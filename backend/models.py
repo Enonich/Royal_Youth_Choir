@@ -31,7 +31,7 @@ class Member(Base):
     age           = Column(String, default="")
     profile_pic   = Column(String, default="")
     choir_id      = Column(String, default="")
-    hidden_fields = Column(String, default="phone,email,age")
+    hidden_fields = Column(String, default="")
 
     attendance_records = relationship(
         "Attendance", back_populates="member", cascade="all, delete-orphan"

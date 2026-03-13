@@ -169,13 +169,16 @@ async def lifespan(app: FastAPI):
             except Exception:
                 pass  # column already exists
     _seed_users_from_json()
-    # Back-fill choir_id for members that pre-date the feature
     from .database import SessionLocal
     from . import models as _m
     _db = SessionLocal()
     try:
+        # Back-fill choir_id for members that pre-date the feature
         for member in _db.query(_m.Member).filter(_m.Member.choir_id == "").all():
             member.choir_id = f"ryc{member.id}"
+        # Clear the old default hidden_fields so nothing is hidden unless the user chose it
+        for member in _db.query(_m.Member).filter(_m.Member.hidden_fields == "phone,email,age").all():
+            member.hidden_fields = ""
         _db.commit()
     finally:
         _db.close()

@@ -26,7 +26,7 @@ function renderMembers(filter) {
   grid.innerHTML = list.map(m => `
     <div class="member-card" style="--part-color:${voiceColors[m.part]}" onclick="openMemberDetail(${m.id})">
       ${m.profile_pic
-        ? `<img class="mc-avatar mc-photo" src="${m.profile_pic}" alt="${m.name}" style="background:${voiceColors[m.part]}" />`
+        ? `<img class="mc-avatar mc-photo" src="${m.profile_pic}" alt="${m.name}" style="background:${voiceColors[m.part]}" onclick="event.stopPropagation();openPhotoLightbox('${m.profile_pic}','${m.name.replace(/'/g, "\\'")}')"/>`
         : `<div class="mc-avatar" style="background:${voiceColors[m.part]}">${initials(m.name)}</div>`}
       <div class="mc-name">${m.name}</div>
       ${m.choir_id ? `<div class="mc-choir-id">${m.choir_id}</div>` : ''}
@@ -196,12 +196,16 @@ function openMemberDetail(id) {
   const total    = data.rehearsals.filter(r => Object.keys(r.attendance || {}).length > 0).length;
 
   const isOwnProfile  = !!(m.email && getCurrentUserEmail() === m.email);
-  const hiddenFields  = (m.hidden_fields || 'phone,email,age').split(',').map(f => f.trim()).filter(Boolean);
+  // Use != null so an empty string "" (member chose to hide nothing) is respected.
+  // null/undefined means the field was never set — default is nothing hidden.
+  const hiddenFields  = (m.hidden_fields != null ? m.hidden_fields : '')
+                          .split(',').map(f => f.trim()).filter(Boolean);
+  // Admins always see every field. Own-profile viewer always sees their own fields.
   const canSeeField   = f => isAdmin() || isOwnProfile || !hiddenFields.includes(f);
   const canUploadPhoto = isAdmin() || isOwnProfile;
   const photoHtml = m.profile_pic
     ? `<div class="md-photo-wrap">
-         <img class="md-photo" src="${m.profile_pic}" alt="${m.name}" />
+         <img class="md-photo" src="${m.profile_pic}" alt="${m.name}" onclick="openPhotoLightbox('${m.profile_pic}', '${m.name.replace(/'/g, "\\'")}')"/>
          ${canUploadPhoto ? `<label class="md-photo-upload" title="Change photo">✎<input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadMemberPhoto(${id}, this)" /></label>` : ''}
        </div>`
     : `<div class="md-photo-wrap">
@@ -289,7 +293,8 @@ function openMemberDetail(id) {
 function openSelfEditForm(m) {
   document.getElementById('memberDetailName').textContent = 'Edit My Profile';
 
-  const hidden = (m.hidden_fields || 'phone,email,age').split(',').map(f => f.trim()).filter(Boolean);
+  const hidden = (m.hidden_fields != null ? m.hidden_fields : '')
+                   .split(',').map(f => f.trim()).filter(Boolean);
   const privacyRows = [
     { key: 'phone',  label: 'Phone number' },
     { key: 'email',  label: 'Email address' },
@@ -303,9 +308,31 @@ function openSelfEditForm(m) {
   ).join('');
 
   document.getElementById('memberDetailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="form-row">
+        <label>Full Name</label>
+        <input type="text" class="form-input" id="self-name" value="${(m.name || '').replace(/"/g, '&quot;')}" />
+      </div>
+      <div class="form-row">
+        <label>Voice Part</label>
+        <select class="form-input" id="self-part">
+          ${['Soprano','Alto','Tenor','Bass'].map(p => `<option${p === m.part ? ' selected' : ''}>${p}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div class="form-row">
+        <label>Phone Number</label>
+        <input type="text" class="form-input" id="self-phone" value="${(m.phone || '').replace(/"/g, '&quot;')}" placeholder="e.g. +233 24 000 0000" />
+      </div>
+      <div class="form-row">
+        <label>Age</label>
+        <input type="text" class="form-input" id="self-age" value="${(m.age || '').replace(/"/g, '&quot;')}" placeholder="e.g. 22" />
+      </div>
+    </div>
     <div class="form-row" style="margin-bottom:18px">
-      <label>Phone Number</label>
-      <input type="text" class="form-input" id="self-phone" value="${(m.phone || '').replace(/"/g, '&quot;')}" placeholder="e.g. +233 24 000 0000" />
+      <label>Date Joined</label>
+      <input type="date" class="form-input" id="self-joined" value="${m.joined || ''}" />
     </div>
     <div style="padding-top:14px;border-top:1px solid var(--border)">
       <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px">Privacy — Hide from other members</div>
@@ -322,11 +349,17 @@ function openSelfEditForm(m) {
 }
 
 async function saveSelfProfile(id) {
-  const phone = document.getElementById('self-phone').value.trim();
+  const name   = document.getElementById('self-name').value.trim();
+  const part   = document.getElementById('self-part').value;
+  const phone  = document.getElementById('self-phone').value.trim();
+  const age    = document.getElementById('self-age').value.trim();
+  const joined = document.getElementById('self-joined').value;
   const hiddenArr = ['phone', 'email', 'age', 'joined'].filter(f => document.getElementById(`hide-${f}`)?.checked);
   const hidden_fields = hiddenArr.join(',');
+
+  if (!name) { toast('Name cannot be empty', 'error'); return; }
   try {
-    const updated = await api('PUT', `/members/${id}/self`, { phone, hidden_fields });
+    const updated = await api('PUT', `/members/${id}/self`, { name, part, phone, age, joined, hidden_fields });
     const idx = data.members.findIndex(x => x.id === id);
     if (idx !== -1) data.members[idx] = updated;
     closeModal('memberDetailModal');
@@ -467,4 +500,14 @@ async function uploadMemberPhoto(memberId, input) {
   } catch {
     toast('Photo upload failed', 'error');
   }
+}
+
+function openPhotoLightbox(src, name) {
+  document.getElementById('photoLightboxImg').src  = src;
+  document.getElementById('photoLightboxName').textContent = name || '';
+  document.getElementById('photoLightbox').classList.add('open');
+}
+
+function closePhotoLightbox() {
+  document.getElementById('photoLightbox').classList.remove('open');
 }

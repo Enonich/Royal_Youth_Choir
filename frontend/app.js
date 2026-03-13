@@ -231,6 +231,80 @@ function renderDashboard() {
       </div>
     `).join('');
   }
+
+  // ── Upcoming Rehearsal (dynamic) ──
+  const upcomingCard = document.getElementById('upcoming-rehearsal-card');
+  if (upcomingCard) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    const upcoming = data.rehearsals
+      .filter(r => r.date && new Date(r.date) >= today)
+      .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    if (!upcoming) {
+      upcomingCard.innerHTML = `<div class="empty-state" style="padding:24px 0">
+        <div class="empty-state-icon">◷</div>
+        <div class="empty-state-text">No upcoming rehearsals scheduled</div>
+      </div>`;
+    } else {
+      const d   = new Date(upcoming.date + 'T00:00:00');
+      const day = d.getDate();
+      const mon = d.toLocaleString('default', { month: 'short' });
+      const songs = (upcoming.songs || []).slice(0, 4)
+        .map(sid => { const s = data.songs.find(x => x.id === sid); return s ? s.title : null; })
+        .filter(Boolean);
+      const songTags = songs.length
+        ? songs.map(title => `<span class="sp-tag">${title}</span>`).join('')
+        : '<span style="color:var(--text3);font-size:13px">No songs planned yet</span>';
+      upcomingCard.innerHTML = `
+        <div class="rehearsal-preview">
+          <div class="rp-date">
+            <span class="rp-day">${day}</span>
+            <span class="rp-month">${mon}</span>
+          </div>
+          <div class="rp-details">
+            <div class="rp-title">${upcoming.title}</div>
+            ${upcoming.time ? `<div class="rp-time">${upcoming.time}</div>` : ''}
+            ${upcoming.venue ? `<div class="rp-venue">${upcoming.venue}</div>` : ''}
+          </div>
+        </div>
+        <div class="song-plan-wrap">
+          <div class="sp-label">Songs Planned</div>
+          <div class="sp-tags">${songTags}</div>
+        </div>`;
+    }
+  }
+
+  // ── Recent Activity (derived from real data) ──
+  const activityList = document.getElementById('activity-list');
+  if (activityList) {
+    const items = [];
+    // Last 3 members added (by id descending)
+    [...data.members].sort((a,b) => b.id - a.id).slice(0, 2).forEach(m => {
+      items.push({ color: voiceColors[m.part] || '#c8a96e', text: `${m.name} joined as ${m.part}` });
+    });
+    // Last 2 songs added
+    [...data.songs].sort((a,b) => b.id - a.id).slice(0, 2).forEach(s => {
+      items.push({ color: '#7eb8c9', text: `"${s.title}" added to Song Library` });
+    });
+    // Last rehearsal with attendance marked
+    const lastAttended = [...data.rehearsals]
+      .filter(r => r.attendance && Object.keys(r.attendance).length > 0)
+      .sort((a,b) => new Date(b.date) - new Date(a.date))[0];
+    if (lastAttended) {
+      const present = Object.values(lastAttended.attendance).filter(Boolean).length;
+      items.push({ color: '#a0c4a0', text: `Attendance marked — ${lastAttended.title} (${present}/${data.members.length})` });
+    }
+    if (!items.length) {
+      activityList.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:20px 0;text-align:center">No recent activity yet</div>`;
+    } else {
+      activityList.innerHTML = items.slice(0, 5).map(it => `
+        <div class="activity-item">
+          <div class="act-dot" style="background:${it.color}"></div>
+          <div class="act-content">
+            <div class="act-text">${it.text}</div>
+          </div>
+        </div>`).join('');
+    }
+  }
 }
 
 // ──────────────────────────────────────

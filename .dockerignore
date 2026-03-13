@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+**/__pycache__
+**/*.pyc
+**/*.pyo
+notebooks/
+backend/data/Royal_YC.db
+backend/data/profile_pics/
+README.md
+Dockerfile
+.dockerignore
